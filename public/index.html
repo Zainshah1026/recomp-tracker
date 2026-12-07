@@ -88,8 +88,8 @@ details.more p{margin:6px 0;font-size:14px}
 .meal .nm{font-weight:700}
 .meal .ds{font-size:14px;color:var(--mute);grid-column:1/-1}
 .meal .kc{text-align:right;font-size:14px;white-space:nowrap}
-.cnt{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px}
-.grid12{display:grid;grid-template-columns:auto repeat(7,minmax(0,1fr));gap:5px;align-items:center;margin-top:12px}
+.cnt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:10px}.cnt .btn{padding:0;min-height:40px}
+.grid12{display:grid;grid-template-columns:auto repeat(7,minmax(0,1fr));gap:4px;align-items:center;margin-top:12px;max-width:260px}
 .grid12 .c{aspect-ratio:1;border-radius:6px;background:var(--soft)}
 .grid12 .c.w{background:var(--ac)}.grid12 .c.h{background:color-mix(in srgb,var(--ac) 35%,var(--soft))}.grid12 .c.f{background:none;border:1px dashed var(--line)}
 .grid12 .c.t{outline:2px solid var(--ink);outline-offset:1px}
@@ -226,8 +226,8 @@ h+='<div class="card"><div class="small muted">Today’s session</div><div class
 h+=p.ex.length?'<button class="btn p w" style="margin-top:14px" data-start="'+k+'">'+(done?'View session':'Start session')+'</button>':(k==='thu'?'<p class="small" style="margin:10px 0 0">Big carb meal 2–3 hours before, a banana 45 minutes before, chocolate milk after.</p>':k==='sat'?'<p class="small" style="margin:10px 0 0">Walk 45–60 minutes, then 10 minutes of mobility.</p>':'<p class="small" style="margin:10px 0 0">Rest, eat well and get to bed on time.</p>')+(!p.ex.length&&k!=='sun'?'<button class="btn w'+(done?'':' p')+'" style="margin-top:12px" data-mark="'+k+'">'+(done?'Marked as done':(k==='thu'?'I played football':'Walk done'))+'</button>':'');
 h+='</div>';
 const pro=f.pro||0,wat=f.water||0;
-h+='<div class="grid2"><div class="card" style="margin:0"><div class="small muted">Protein</div><div class="big">'+pro+'<span class="small muted"> / 160 g</span></div><div class="bar" style="margin-top:10px"><i style="width:'+Math.min(pro/160*100,100)+'%"></i></div><div class="row" style="margin-top:10px"><button class="btn sm" data-pro="20">+20</button><button class="btn sm" data-pro="40">+40</button><button class="btn sm" data-pro="-10" aria-label="Remove 10 g">−</button></div></div>';
-h+='<div class="card" style="margin:0"><div class="small muted">Water</div><div class="big">'+(wat/1000).toFixed(2).replace(/0$/,'')+'<span class="small muted"> / '+(k==='thu'?'3':'2.5')+' L</span></div><div class="bar" style="margin-top:10px"><i style="width:'+Math.min(wat/(k==='thu'?3000:2500)*100,100)+'%"></i></div><div class="row" style="margin-top:10px"><button class="btn sm" data-wat="250">+250</button><button class="btn sm" data-wat="500">+500</button><button class="btn sm" data-wat="-250" aria-label="Remove 250 ml">−</button></div></div></div>';
+h+='<div class="grid2"><div class="card" style="margin:0"><div class="small muted">Protein</div><div class="big">'+pro+'<span class="small muted"> / 160 g</span></div><div class="bar" style="margin-top:10px"><i style="width:'+Math.min(pro/160*100,100)+'%"></i></div><div class="cnt"><button class="btn sm" data-pro="20">+20</button><button class="btn sm" data-pro="40">+40</button><button class="btn sm" data-pro="-10" aria-label="Remove 10 g">−</button></div></div>';
+h+='<div class="card" style="margin:0"><div class="small muted">Water</div><div class="big">'+(wat/1000).toFixed(2).replace(/\.?0+$/,'')+'<span class="small muted"> / '+(k==='thu'?'3':'2.5')+' L</span></div><div class="bar" style="margin-top:10px"><i style="width:'+Math.min(wat/(k==='thu'?3000:2500)*100,100)+'%"></i></div><div class="cnt"><button class="btn sm" data-wat="250">+250</button><button class="btn sm" data-wat="500">+500</button><button class="btn sm" data-wat="-250" aria-label="Remove 250 ml">−</button></div></div></div>';
 const c=S.checks[TODAY]||{},hc=habCount(TODAY);
 let streak=0;for(let d=TODAY;habCount(d)>=6;d=addD(d,-1))streak++;
 h+='<div class="lbl">Daily habits</div><div class="card"><div class="sp" style="margin-bottom:6px"><span class="small muted">'+hc+' of '+HABITS.length+' done</span><span class="chip">'+streak+' day streak</span></div>'+HABITS.map(([key,t])=>'<label class="hab"><input type="checkbox" data-h="'+key+'"'+(c[key]?' checked':'')+'><span>'+esc(key==='kcal'?t+' ('+n0(tgt)+')':t)+'</span></label>').join('')+'</div>';
