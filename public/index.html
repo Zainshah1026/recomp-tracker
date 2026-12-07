@@ -294,7 +294,7 @@ if(!n||k==='')return;addEat(n,k,p,sl);
 if(document.getElementById('efav').checked&&!S.fav.some(f=>f.n.toLowerCase()===n.toLowerCase())){S.fav.unshift({n:n.slice(0,80),k:Math.round(+k||0),p:Math.round(+p||0)});S.fav=S.fav.slice(0,30);save()}
 food()});
 }
-function guessSlot(){const h=new Date().getHours();return h<11?'Breakfast':h<15?'Lunch':h<18?'Snack':h<21?'Dinner':'Evening'}
+function guessSlot(){const h=new Date().getHours();return h<5?'Evening':h<11?'Breakfast':h<15?'Lunch':h<18?'Snack':h<21?'Dinner':'Evening'}
 // ---------- Progress ----------
 function body(){
 const B=S.body.slice().sort((a,b)=>a.d<b.d?-1:1);
@@ -365,8 +365,8 @@ else if(d.addopen){addOpen=d.addopen==='2'?true:!addOpen;food();if(addOpen){cons
 else if(d.ate){const o=MEALS.find(m=>m[0]===d.ate),opt=o[1][(S.meal[d.ate]||0)%o[1].length];addEat(opt[0],opt[1],opt[2],d.ate);food()}
 else if(d.fbate!==undefined){const o=FB_EXTRA[+d.fbate];addEat(o[0]+' fuel',o[1],o[2],'Snack');food()}
 else if(d.deat!==undefined){EAT(TODAY).splice(+d.deat,1);save();food()}
-else if(d.fav!==undefined){const f=S.fav[+d.fav];addEat(f.n,f.k,f.p,guessSlot());food()}
-else if(d.outq!==undefined){const o=OUTQ[+d.outq];addEat(o[0],o[1],o[2],guessSlot());food()}
+else if(d.fav!==undefined){const f=S.fav[+d.fav],es=document.getElementById('es');addEat(f.n,f.k,f.p,es?es.value:guessSlot());food()}
+else if(d.outq!==undefined){const o=OUTQ[+d.outq],es=document.getElementById('es');addEat(o[0],o[1],o[2],es?es.value:guessSlot());food()}
 else if(d.delfav!==undefined){S.fav.splice(+d.delfav,1);save();food()}
 else if(d.wat){const f=F();f.water=Math.max(0,(f.water||0)+ +d.wat);if(f.water>=2500)(S.checks[TODAY]=S.checks[TODAY]||{}).water=true;save();today()}
 else if(d.fm!==undefined){fmode=d.fm==='1';food()}
