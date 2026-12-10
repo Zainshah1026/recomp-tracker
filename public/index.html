@@ -163,6 +163,13 @@ wed:{n:'Pull',sub:'Back, biceps, grip',ex:[
 {n:'Backpack or towel curls',s:3,r:'10–15',rest:60,kg:1,cue:'Elbows pinned to your sides, lower slowly.',e:'Lighter backpack',h:'More load, 3 s on the way down'},
 {n:'Dead hangs (sec)',s:2,r:'max',rest:60,kg:0,cue:'Shoulders slightly engaged, breathe slowly.',e:'Feet touching a chair',h:'One arm at a time, assisted'}]},
 thu:{n:'Football',sub:'Match or training · eat 2,900 kcal',ex:[]},
+thux:{n:'Legs & Conditioning',sub:'No football · legs, fitness and core',ex:[
+{n:'Backpack squats',s:4,r:'10–15',rest:90,kg:1,cue:'Feet shoulder width, sit down between your heels, chest up, knees over your toes.',e:'Squat to a chair',h:'More load, or 3 s down with a pause at the bottom'},
+{n:'Reverse lunges',s:3,r:'10 / leg',rest:60,kg:1,cue:'Step back, back knee just above the floor, push up through the front heel.',e:'Hold a wall for balance',h:'Hold the backpack, or step back off a step'},
+{n:'Single-leg glute bridges',s:3,r:'12 / leg',rest:60,kg:0,cue:'Drive through your heel, squeeze your glute at the top for 1 s, ribs down.',e:'Both legs',h:'Shoulders on the sofa, backpack on your hips'},
+{n:'Burpees',s:4,r:'10',rest:60,kg:0,cue:'Chest to the floor, jump and reach overhead. Steady pace you can keep for every set.',e:'Step back instead of jumping',h:'Add a tuck jump'},
+{n:'Skater hops',s:3,r:'10 / side',rest:45,kg:0,cue:'Bound sideways, land softly on one leg, sink into the hip and hold for a beat.',e:'Side steps without the jump',h:'Jump further and touch the floor'},
+{n:'Side plank (sec)',s:3,r:'30–45 s / side',rest:45,kg:0,cue:'Hips high, body in one straight line from head to feet.',e:'Bottom knee down',h:'Lift the top leg'}]},
 fri:{n:'Upper + Core',sub:'Strength and shoulders',ex:[
 {n:'Pull-ups',s:3,r:'max − 1',rest:120,kg:0,cue:'Stop one rep before failure on every set.',e:'Negatives',h:'Backpack on'},
 {n:'Pseudo-planche push-ups',s:3,r:'6–10',rest:90,kg:0,cue:'Hands beside your hips, fingers turned out, lean your shoulders past your hands.',e:'Less lean',h:'More lean, then feet elevated'},
@@ -197,7 +204,7 @@ const n0=n=>Math.round(n).toLocaleString('en-GB');
 const TODAY=ds(new Date());
 let S={start:TODAY,logs:{},checks:{},body:[]};
 try{const raw=localStorage.getItem('recomp-v1');if(raw)S=Object.assign(S,JSON.parse(raw))}catch(e){}
-S=Object.assign({name:'Zain',theme:'emerald',mode:'system',done:{},food:{},meal:{},shop:{},eat:{},fav:[]},S);
+S=Object.assign({name:'Zain',theme:'emerald',mode:'system',done:{},food:{},meal:{},shop:{},eat:{},fav:[],nofb:{}},S);
 if(S.meal.Lunch===undefined)S.meal.Lunch=0;
 if(!S.startSet){S.start='2026-12-10';S.startSet=true}
 for(const d in S.food){const f=S.food[d];if(f&&f.pro>0&&!(S.eat[d]||[]).length){S.eat[d]=[{n:'Quick protein',k:0,p:f.pro,slot:'Snack'}];f.pro=0}}
@@ -205,6 +212,12 @@ const save=()=>{try{localStorage.setItem('recomp-v1',JSON.stringify(S))}catch(e)
 save();
 let tab='today',day=KEYS[new Date().getDay()],fmode=null;
 const V=document.getElementById('view');
+// Thursday without football swaps the match for the home Legs & Conditioning session.
+let thuPreview=false;
+const isThu=()=>KEYS[new Date().getDay()]==='thu';
+const noFb=()=>isThu()?!!(S.nofb||{})[TODAY]:thuPreview;
+const effKey=k=>k==='thu'&&noFb()?'thux':k;
+const fbToday=()=>isThu()&&!noFb();
 const dayIdx=()=>Math.floor((parse(TODAY)-parse(S.start))/864e5);
 const weekNo=()=>Math.max(1,Math.floor(dayIdx()/7)+1);
 const phaseOf=w=>PHASES.find(p=>w>=p[0]&&w<=p[1])||PHASES[PHASES.length-1];
@@ -222,17 +235,17 @@ const w=weekNo();document.getElementById('hweek').textContent=dayIdx()<0?'Starts
 }
 // ---------- Today ----------
 function today(){
-const k=KEYS[new Date().getDay()],p=PLAN[k],w=weekNo(),ph=phaseOf(w),di=Math.min(Math.max(dayIdx()+1,0),84);
-const f=F(),tgt=k==='thu'?2900:2600,done=S.done[TODAY];
+const k=KEYS[new Date().getDay()],p=PLAN[effKey(k)],w=weekNo(),ph=phaseOf(w),di=Math.min(Math.max(dayIdx()+1,0),84);
+const f=F(),fbd=fbToday(),tgt=fbd?2900:2600,done=S.done[TODAY];
 let h='';
 if(k==='sun')h+='<div class="banner"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" class="ac" aria-hidden="true"><path d="M3 12h18M12 3v18"/></svg><div><p><b>Check-in day.</b> Weigh in and measure your waist at the belly button.'+(w%4===0?' It’s week '+w+', so take front, side and back photos in the same light too.':'')+'</p><button class="btn sm p" data-go="body" style="margin-top:8px">Log check-in</button></div></div>';
 if(dayIdx()<0){const left=-dayIdx();h+='<div class="card"><div class="small muted">Plan starts '+esc(fmt(S.start,{weekday:'long',day:'numeric',month:'long'}))+'</div><div class="big" style="margin:6px 0">'+left+' day'+(left>1?'s':'')+' to go</div><p class="small" style="margin:0 0 6px">Get ready:</p><div class="small">1. Do the big shop from the Food tab list.<br>2. Buy creatine and whey if you want it.<br>3. Find a backpack, bottles and somewhere to do pull-ups.<br>4. On day 1, take front, side and back photos and log your weight, waist, max push-ups and max pull-ups.</div></div>';}else h+='<div class="card"><div class="sp"><div><div class="small muted">'+esc(ph[2])+' phase</div><h2>'+esc(ph[3])+'</h2></div></div><div class="bar" style="margin-top:12px"><i style="width:'+(di/84*100).toFixed(1)+'%"></i></div><div class="sp small muted" style="margin-top:6px"><span>Day '+di+' of 84</span><span>'+(84-di)+' days to go</span></div></div>';
-h+='<div class="card"><div class="small muted">Today’s session</div><div class="sp" style="margin-top:2px"><div><h2>'+esc(p.n)+'</h2><div class="small muted">'+esc(p.sub)+(p.ex.length?' · '+p.ex.length+' exercises · about 50 min':'')+'</div></div>'+(done?'<span class="chip">Done</span>':'')+'</div>';
-h+=p.ex.length?'<button class="btn p w" style="margin-top:14px" data-start="'+k+'">'+(done?'View session':'Start session')+'</button>':(k==='thu'?'<p class="small" style="margin:10px 0 0">Big carb meal 2–3 hours before, a banana 45 minutes before, chocolate milk after.</p>':k==='sat'?'<p class="small" style="margin:10px 0 0">Walk 45–60 minutes, then 10 minutes of mobility.</p>':'<p class="small" style="margin:10px 0 0">Rest, eat well and get to bed on time.</p>')+(!p.ex.length&&k!=='sun'?'<button class="btn w'+(done?'':' p')+'" style="margin-top:12px" data-mark="'+k+'">'+(done?'Marked as done':(k==='thu'?'I played football':'Walk done'))+'</button>':'');
+h+='<div class="card"><div class="small muted">Today’s session</div><div class="sp" style="margin-top:2px"><div><h2>'+esc(p.n)+'</h2><div class="small muted">'+esc(p.sub)+(p.ex.length?' · '+p.ex.length+' exercises · about 50 min':'')+'</div></div>'+(done?'<span class="chip">Done</span>':'')+'</div>'+(k==='thu'&&!fbd?'<button class="btn sm" style="margin-top:10px" data-nofb="0">Playing football after all</button>':'');
+h+=p.ex.length?'<button class="btn p w" style="margin-top:14px" data-start="'+k+'">'+(done?'View session':'Start session')+'</button>':(k==='thu'?'<p class="small" style="margin:10px 0 0">Big carb meal 2–3 hours before, a banana 45 minutes before, chocolate milk after.</p><button class="btn w" style="margin-top:12px" data-nofb="1">No football this week? Do a home workout</button>':k==='sat'?'<p class="small" style="margin:10px 0 0">Walk 45–60 minutes, then 10 minutes of mobility.</p>':'<p class="small" style="margin:10px 0 0">Rest, eat well and get to bed on time.</p>')+(!p.ex.length&&k!=='sun'?'<button class="btn w'+(done?'':' p')+'" style="margin-top:12px" data-mark="'+k+'">'+(done?'Marked as done':(k==='thu'?'I played football':'Walk done'))+'</button>':'');
 h+='</div>';
 const[ekc,pro]=eatTot(TODAY),wat=f.water||0;
 h+='<div class="grid2"><div class="card" style="margin:0"><div class="small muted">Protein · '+n0(ekc)+' kcal</div><div class="big">'+pro+'<span class="small muted"> / 160 g</span></div><div class="bar" style="margin-top:10px"><i style="width:'+Math.min(pro/160*100,100)+'%"></i></div><div class="cnt"><button class="btn sm" data-shake="1" aria-label="Add a protein shake">Shake</button><button class="btn sm p" data-logfood="1">Log</button><button class="btn sm" data-resetfood="today" aria-label="Reset today\u2019s food">'+(resetArm==='today'?'Sure?':'Reset')+'</button></div></div>';
-h+='<div class="card" style="margin:0"><div class="small muted">Water</div><div class="big">'+(wat/1000).toFixed(2).replace(/\.?0+$/,'')+'<span class="small muted"> / '+(k==='thu'?'3':'2.5')+' L</span></div><div class="bar" style="margin-top:10px"><i style="width:'+Math.min(wat/(k==='thu'?3000:2500)*100,100)+'%"></i></div><div class="cnt"><button class="btn sm" data-wat="250">+250</button><button class="btn sm" data-wat="500">+500</button><button class="btn sm" data-wat="-250" aria-label="Remove 250 ml">−</button></div></div></div>';
+h+='<div class="card" style="margin:0"><div class="small muted">Water</div><div class="big">'+(wat/1000).toFixed(2).replace(/\.?0+$/,'')+'<span class="small muted"> / '+(fbd?'3':'2.5')+' L</span></div><div class="bar" style="margin-top:10px"><i style="width:'+Math.min(wat/(fbd?3000:2500)*100,100)+'%"></i></div><div class="cnt"><button class="btn sm" data-wat="250">+250</button><button class="btn sm" data-wat="500">+500</button><button class="btn sm" data-wat="-250" aria-label="Remove 250 ml">−</button></div></div></div>';
 const c=S.checks[TODAY]||{},hc=habCount(TODAY);
 let streak=0;for(let d=TODAY;habCount(d)>=6;d=addD(d,-1))streak++;
 h+='<div class="lbl">Daily habits</div><div class="card"><div class="sp" style="margin-bottom:6px"><span class="small muted">'+hc+' of '+HABITS.length+' done</span><span class="chip">'+streak+' day streak</span></div>'+HABITS.map(([key,t])=>'<label class="hab"><input type="checkbox" data-h="'+key+'"'+(c[key]?' checked':'')+'><span>'+esc(key==='kcal'?t+' ('+n0(tgt)+')':t)+'</span></label>').join('')+'</div>';
@@ -243,10 +256,10 @@ V.innerHTML=h;
 function lastFor(name){const dates=Object.keys(S.logs).filter(x=>x<TODAY).sort().reverse();
 for(const x of dates){const l=S.logs[x]&&S.logs[x][name];if(l){const v=l.filter(s=>s&&s.r!=='');if(v.length)return v.map(s=>s.r+(s.kg?' @ '+s.kg+' kg':'')).join(', ')}}return ''}
 function train(){
-const p=PLAN[day];
+const ek=effKey(day),p=PLAN[ek];
 let h='<div class="pills" role="group" aria-label="Day">'+ORDER.map(k=>'<button class="pill" data-d="'+k+'" aria-pressed="'+(k===day)+'">'+k[0].toUpperCase()+k.slice(1)+(k===KEYS[new Date().getDay()]?'<span class="dot"></span>':'')+'</button>').join('')+'</div>';
-h+='<div class="card"><h2 style="font-size:24px">'+esc(p.n)+'</h2><div class="small muted">'+esc(p.sub)+'</div>'+(p.ex.length?'<p class="small" style="margin:10px 0 0">Warm up for 5 minutes: arm circles, 10 easy push-ups, 10 bodyweight squats, 20 s dead hang.</p>':'')+'</div>';
-if(!p.ex.length){h+='<div class="card"><p style="margin:0">'+(day==='thu'?'Eat about 2,900 kcal today. Big carb meal 2–3 hours before, a banana 45 minutes before, chocolate milk or a shake afterwards.':day==='sat'?'Walk 45–60 minutes, then hip flexor stretches, glute bridges and dead bugs.':'Rest day. Log your weight and waist on the Progress tab.')+'</p></div>';V.innerHTML=h;return}
+h+='<div class="card"><h2 style="font-size:24px">'+esc(p.n)+'</h2><div class="small muted">'+esc(p.sub)+'</div>'+(ek==='thux'?'<button class="btn sm" style="margin-top:10px" data-nofb="0">Back to football</button>':'')+(p.ex.length?'<p class="small" style="margin:10px 0 0">Warm up for 5 minutes: arm circles, 10 easy push-ups, 10 bodyweight squats, 20 s dead hang.</p>':'')+'</div>';
+if(!p.ex.length){h+='<div class="card"><p style="margin:0">'+(day==='thu'?'Eat about 2,900 kcal today. Big carb meal 2–3 hours before, a banana 45 minutes before, chocolate milk or a shake afterwards.':day==='sat'?'Walk 45–60 minutes, then hip flexor stretches, glute bridges and dead bugs.':'Rest day. Log your weight and waist on the Progress tab.')+'</p>'+(day==='thu'?'<button class="btn p w" style="margin-top:12px" data-nofb="1">No football this week? Show the home workout</button>':'')+'</div>';V.innerHTML=h;return}
 const log=S.logs[TODAY]||{};
 p.ex.forEach((x,i)=>{const cur=log[x.n]||[],last=lastFor(x.n);
 h+='<section class="card ex"><div class="sp"><h3>'+esc(x.n)+'</h3><span class="small muted" style="white-space:nowrap">'+x.s+' × '+esc(x.r)+'</span></div><p class="cue">'+esc(x.cue)+'</p>'+(last?'<p class="small" style="margin:6px 0 0"><span class="muted">Last time:</span> '+esc(last)+'</p>':'');
@@ -254,18 +267,18 @@ h+='<div class="sets'+(x.kg?'':' nk')+'"><span class="h">Set</span><span class="
 for(let s=0;s<x.s;s++){const v=cur[s]||{r:'',kg:''};
 h+='<span class="n'+(v.r!==''?' ok':'')+'" id="n'+i+'_'+s+'">'+(s+1)+'</span><input aria-label="Set '+(s+1)+' reps" inputmode="numeric" data-ex="'+i+'" data-s="'+s+'" data-f="r" value="'+esc(v.r)+'" placeholder="'+esc(x.r.split(' ')[0])+'">'+(x.kg?'<input aria-label="Set '+(s+1)+' backpack kg" inputmode="decimal" data-ex="'+i+'" data-s="'+s+'" data-f="kg" value="'+esc(v.kg)+'" placeholder="0">':'');}
 h+='</div><div class="row" style="margin-top:10px"><button class="btn sm p" data-rest="'+x.rest+'">Rest '+x.rest+' s</button></div><details class="more"><summary>Easier or harder version</summary><p><b>Too hard:</b> '+esc(x.e)+'</p><p><b>Too easy:</b> '+esc(x.h)+'</p></details></section>';});
-const done=S.done[TODAY]===day;
-h+='<button class="btn w'+(done?'':' p')+'" data-mark="'+day+'">'+(done?'Session finished ✓':'Finish session')+'</button><p class="note">Hit the top of the range on every set? Next session add 2–5 kg or move to the harder version.</p>';
+const done=S.done[TODAY]===ek;
+h+='<button class="btn w'+(done?'':' p')+'" data-mark="'+ek+'">'+(done?'Session finished ✓':'Finish session')+'</button><p class="note">Hit the top of the range on every set? Next session add 2–5 kg or move to the harder version.</p>';
 V.innerHTML=h;
 }
 // ---------- Food ----------
 const EAT=d=>{S.eat[d]=S.eat[d]||[];return S.eat[d]};
 const eatTot=d=>(S.eat[d]||[]).reduce((a,x)=>[a[0]+(+x.k||0),a[1]+(+x.p||0)],[0,0]);
 function addEat(n,k,p,slot){EAT(TODAY).push({n:String(n).slice(0,80),k:Math.max(0,Math.round(+k||0)),p:Math.max(0,Math.round(+p||0)),slot:slot||'Snack'});autoTick();save()}
-function autoTick(){const[k,p]=eatTot(TODAY),tgt=KEYS[new Date().getDay()]==='thu'?2900:2600,c=S.checks[TODAY]=S.checks[TODAY]||{};if(p>=160)c.pro=true;if(Math.abs(k-tgt)<=150)c.kcal=true}
+function autoTick(){const[k,p]=eatTot(TODAY),tgt=fbToday()?2900:2600,c=S.checks[TODAY]=S.checks[TODAY]||{};if(p>=160)c.pro=true;if(Math.abs(k-tgt)<=150)c.kcal=true}
 let addOpen=false,resetArm=null,resetT=null;
 function food(){
-const fb=fmode===null?KEYS[new Date().getDay()]==='thu':fmode,tgt=fb?2900:2600;
+const fb=fmode===null?fbToday():fmode,tgt=fb?2900:2600;
 const[ek,ep]=eatTot(TODAY),list=S.eat[TODAY]||[];
 let h='<div class="seg" role="group" aria-label="Day type" style="margin-bottom:12px"><button data-fm="0" aria-pressed="'+!fb+'">Normal day</button><button data-fm="1" aria-pressed="'+fb+'">Football day</button></div>';
 h+='<div class="card"><div class="grid2"><div><div class="small muted">Eaten today</div><div class="big">'+n0(ek)+'</div><div class="small muted">of '+n0(tgt)+' kcal</div><div class="bar" style="margin-top:8px"><i style="width:'+Math.min(ek/tgt*100,100)+'%"></i></div></div><div><div class="small muted">Protein</div><div class="big">'+ep+' g</div><div class="small muted">of 160 g</div><div class="bar" style="margin-top:8px"><i style="width:'+Math.min(ep/160*100,100)+'%"></i></div></div></div><p class="small muted" style="margin:10px 0 0">'+(!list.length?'Nothing logged yet. Tap “Ate this” on a planned meal or add your own food below.':ek<tgt-150?n0(tgt-ek)+' kcal and '+Math.max(0,160-ep)+' g protein left today.':ek>tgt+150?'About '+n0(ek-tgt)+' kcal over today. Keep tomorrow on plan.':'On target for calories.'+(ep<160?' '+(160-ep)+' g protein to go.':''))+'</p>'+(list.length?'<button class="btn sm" style="margin-top:10px" data-resetfood="food">'+(resetArm==='food'?'Tap again to clear today':'Reset today')+'</button>':'')+'</div>';
@@ -333,8 +346,8 @@ if(charts[id])charts[id].disconnect();charts[id]=new ResizeObserver(draw);charts
 function plan(){
 const w=weekNo();
 let h='<div class="card"><div class="sp"><div><h2>'+esc(S.name||'You')+'</h2><div class="small muted">21 · 188 cm · started at 78 kg</div></div><span class="chip">Recomp</span></div><div class="grid2" style="margin-top:14px"><div class="stat"><div class="small muted">Now</div><div style="font-weight:700">8 pull-ups<br>35–40 push-ups</div></div><div class="stat"><div class="small muted">Week 12 goal</div><div style="font-weight:700" class="ac">Waist −3 to −6 cm<br>12+ pull-ups · 78–80 kg</div></div></div></div>';
-h+='<div class="lbl">Weekly schedule</div><div class="card"><table><tbody>'+ORDER.map(k=>'<tr><td style="width:56px;font-weight:700">'+k[0].toUpperCase()+k.slice(1)+'</td><td>'+esc(PLAN[k].n)+'<div class="small muted">'+esc(PLAN[k].sub)+'</div></td></tr>').join('')+'</tbody></table></div>';
-h+='<div class="lbl">Programme</div><div class="prog">'+['mon','tue','wed','fri'].map(k=>'<div class="card"><h3>'+k[0].toUpperCase()+k.slice(1)+' · '+esc(PLAN[k].n)+'</h3><ul>'+PLAN[k].ex.map(x=>'<li><span>'+esc(x.n)+'</span><b>'+x.s+' × '+esc(x.r)+'</b></li>').join('')+'</ul></div>').join('')+'</div>';
+h+='<div class="lbl">Weekly schedule</div><div class="card"><table><tbody>'+ORDER.map(k=>'<tr><td style="width:56px;font-weight:700">'+k[0].toUpperCase()+k.slice(1)+'</td><td>'+esc(PLAN[k].n)+'<div class="small muted">'+esc(PLAN[k].sub)+'</div>'+(k==='thu'?'<div class="small ac">No football? '+esc(PLAN.thux.n)+' at home</div>':'')+'</td></tr>').join('')+'</tbody></table></div>';
+h+='<div class="lbl">Programme</div><div class="prog">'+['mon','tue','wed','thux','fri'].map(k=>'<div class="card"><h3>'+(k==='thux'?'Thu (no football)':k[0].toUpperCase()+k.slice(1))+' · '+esc(PLAN[k].n)+'</h3><ul>'+PLAN[k].ex.map(x=>'<li><span>'+esc(x.n)+'</span><b>'+x.s+' × '+esc(x.r)+'</b></li>').join('')+'</ul></div>').join('')+'</div>';
 h+='<div class="lbl">How to progress</div><div class="card"><p style="margin:0 0 8px">Stay inside the rep range. When every set hits the top number, make it harder next session: add 2–5 kg to the backpack or move to the harder version.</p><p class="small muted" style="margin:0">Rest 90 s (2 min on pull-ups) and finish each set 1–2 reps short of failure. On non-pull days, do 2–3 easy sets of 3–4 pull-ups spread through the day.</p></div>';
 h+='<div class="lbl">12-week roadmap</div><div class="card">'+PHASES.map((p,i)=>'<div class="phase"><div><div class="dt'+(w>=p[0]&&w<=p[1]?' on':w>p[1]?' past':'')+'"></div>'+(i<PHASES.length-1?'<div class="ln"></div>':'')+'</div><div class="tx"><b>'+esc(p[2])+'</b> <span class="small muted">· week'+(p[0]===p[1]?' '+p[0]:'s '+p[0]+'–'+p[1])+'</span><div class="small">'+esc(p[3])+'</div></div></div>').join('')+'</div>';
 h+='<div class="lbl">Every day · 10 minutes</div><div class="card"><table><tbody><tr><td>Hip flexor stretch</td><td class="r">2 × 45 s / side</td></tr><tr><td>Glute bridges</td><td class="r">2 × 15</td></tr><tr><td>Dead bugs</td><td class="r">2 × 10 / side</td></tr></tbody></table><p class="small muted" style="margin:8px 0 0">This fixes the forward pelvic tilt that pushes your belly out.</p></div>';
@@ -347,7 +360,7 @@ V.innerHTML=h;
 document.getElementById('nm').addEventListener('change',e=>{S.name=e.target.value.trim();save();plan();header('Plan')});
 document.getElementById('sd').addEventListener('change',e=>{if(e.target.value){S.start=e.target.value;S.startSet=true;save();plan();header('Plan')}});
 document.getElementById('exp').addEventListener('click',()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download='recomp-backup-'+TODAY+'.json';document.body.appendChild(a);a.click();a.remove()});
-document.getElementById('imp').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{const d=JSON.parse(t);if(!d||typeof d!=='object'||!d.logs)throw 0;S=Object.assign({start:TODAY,logs:{},checks:{},body:[],name:'Zain',theme:'emerald',mode:'system',done:{},food:{},meal:{},shop:{},eat:{},fav:[]},d);save();applyTheme();render();document.getElementById('bmsg').textContent='Backup restored.'}).catch(()=>{document.getElementById('bmsg').textContent='That file is not a Recomp backup.'})});
+document.getElementById('imp').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{const d=JSON.parse(t);if(!d||typeof d!=='object'||!d.logs)throw 0;S=Object.assign({start:TODAY,logs:{},checks:{},body:[],name:'Zain',theme:'emerald',mode:'system',done:{},food:{},meal:{},shop:{},eat:{},fav:[],nofb:{}},d);save();applyTheme();render();document.getElementById('bmsg').textContent='Backup restored.'}).catch(()=>{document.getElementById('bmsg').textContent='That file is not a Recomp backup.'})});
 }
 // ---------- Wiring ----------
 const TITLES={today:'Today',train:'Train',food:'Food',body:'Progress',plan:'Plan'};
@@ -358,6 +371,7 @@ V.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;c
 if(d.d){day=d.d;train()}
 else if(d.start){day=d.start;go('train')}
 else if(d.go)go(d.go)
+else if(d.nofb!==undefined){const on=d.nofb==='1';if(isThu()){S.nofb=S.nofb||{};if(on)S.nofb[TODAY]=true;else delete S.nofb[TODAY];if(S.done[TODAY]&&S.done[TODAY]!==effKey('thu'))delete S.done[TODAY];save()}else thuPreview=on;fmode=null;render()}
 else if(d.rest)startTimer(+d.rest)
 else if(d.mark){if(S.done[TODAY]===d.mark)delete S.done[TODAY];else{S.done[TODAY]=d.mark;S.checks[TODAY]=Object.assign(S.checks[TODAY]||{},{train:true})}save();tab==='today'?today():train()}
 else if(d.resetfood){const w=d.resetfood;clearTimeout(resetT);if(resetArm===w){resetArm=null;S.eat[TODAY]=[];const c=S.checks[TODAY];if(c){delete c.pro;delete c.kcal}const f=F();f.pro=0;save()}else{resetArm=w;resetT=setTimeout(()=>{resetArm=null;tab==='today'?today():tab==='food'&&food()},4000)}w==='today'?today():food()}
@@ -377,7 +391,7 @@ else if(d.clrshop){delete S.shop['w'+weekNo()];save();food()}
 else if(d.del){S.body=S.body.filter(x=>x.d!==d.del);save();body()}
 else if(d.theme){S.theme=d.theme;save();applyTheme();plan()}
 else if(d.mode){S.mode=d.mode;save();applyTheme();plan()}});
-V.addEventListener('input',e=>{const t=e.target;if(t.dataset.ex===undefined)return;const name=PLAN[day].ex[+t.dataset.ex].n;
+V.addEventListener('input',e=>{const t=e.target;if(t.dataset.ex===undefined)return;const name=PLAN[effKey(day)].ex[+t.dataset.ex].n;
 S.logs[TODAY]=S.logs[TODAY]||{};const arr=S.logs[TODAY][name]=S.logs[TODAY][name]||[];const s=+t.dataset.s;
 for(let i=0;i<=s;i++)arr[i]=arr[i]||{r:'',kg:''};arr[s][t.dataset.f]=t.value.trim();save();
 const n=document.getElementById('n'+t.dataset.ex+'_'+s);if(n)n.classList.toggle('ok',arr[s].r!=='')});
