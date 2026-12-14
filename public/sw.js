@@ -1,5 +1,5 @@
 // Offline support: serve the app shell from cache, refresh it from the network when online.
-const CACHE = 'recomp-v6';
+const CACHE = 'recomp-v7';
 const SHELL = ['/', '/index.html', '/manifest.json', '/icon-180.png', '/icon-192.png', '/icon-512.png'];
 
 self.addEventListener('install', (e) => {
