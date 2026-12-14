@@ -155,7 +155,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:9px 4px;b
 const PLAN={
 mon:{n:'Push',sub:'Chest, shoulders, triceps',ex:[
 {n:'Backpack or deficit push-ups',s:4,r:'8–12',rest:90,kg:1,cue:'Body in one straight line, chest to the floor, elbows about 45° from your sides.',e:'Normal push-ups',h:'Add 2–5 kg to the backpack'},
-{n:'Feet-elevated pike push-ups',s:3,r:'6–10',rest:90,kg:0,cue:'Hips high, lower your head in front of your hands, press back up and away.',e:'Pike push-ups with feet on the floor',h:'Raise your feet higher, then wall handstand negatives'},
+{n:'Pike push-ups',s:3,r:'6–10',rest:90,kg:0,cue:'Feet on the floor, hips high in an upside-down V, lower the top of your head towards the floor in front of your hands, then press back up.',e:'Hands on the sofa or a step, or only go halfway down',h:'Feet up on the sofa (feet-elevated pike push-ups)'},
 {n:'Archer push-ups',s:3,r:'5–8 / side',rest:90,kg:0,cue:'Lower towards one hand while the other arm slides out straight.',e:'Wide push-ups',h:'Assisted one-arm push-ups'},
 {n:'Close-grip push-ups',s:3,r:'8–12',rest:90,kg:1,cue:'Hands under your shoulders, elbows brushing your ribs.',e:'Incline on a sofa or table',h:'Add backpack load'},
 {n:'Bottle lateral raises',s:3,r:'12–20',rest:60,kg:1,cue:'Lead with your elbows, stop at shoulder height, take 2 s on the way down.',e:'Lighter bottles',h:'Backpack held at the sides or fuller bottles'},
@@ -186,7 +186,7 @@ fri:{n:'Upper + Core',sub:'Strength and shoulders',ex:[
 {n:'Towel door rows',s:3,r:'10–15',rest:120,kg:0,cue:'Stop two reps before failure on every set.',e:'Stand more upright',h:'Feet closer to the door'},
 {n:'Pseudo-planche push-ups',s:3,r:'6–10',rest:90,kg:0,cue:'Hands beside your hips, fingers turned out, lean your shoulders past your hands.',e:'Less lean',h:'More lean, then feet elevated'},
 {n:'Australian rows',s:3,r:'10–15',rest:90,kg:0,cue:'Squeeze your shoulder blades at the top.',e:'Bend your knees',h:'Feet up on a chair'},
-{n:'Feet-elevated pike push-ups',s:3,r:'6–10',rest:90,kg:0,cue:'Slow on the way down, head forward of your hands.',e:'Feet on the floor',h:'Higher feet'},
+{n:'Pike push-ups',s:3,r:'6–10',rest:90,kg:0,cue:'Slow on the way down, head forward of your hands, hips stay high.',e:'Hands on the sofa or a step, or only go halfway down',h:'Feet up on the sofa (feet-elevated pike push-ups)'},
 {n:'Bottle lateral raises',s:3,r:'15–20',rest:60,kg:1,cue:'Light weight, strict form, no swinging.',e:'Lighter bottles',h:'Fuller bottles'},
 {n:'Lying leg raises',s:3,r:'10–15',rest:60,kg:0,cue:'Lower back pressed into the floor, lower your legs slowly without letting your back arch.',e:'Bent knees',h:'Straight legs, 3 s down'}]},
 sat:{n:'Active recovery',sub:'Long walk + mobility',ex:[]},
@@ -225,6 +225,7 @@ const D={
 'Close-grip push-ups':{f:[pushTop,pushLow],alt:'Close-grip push-up with elbows tucked'},
 'Archer push-ups':{f:[Object.assign({},pushTop,{w:[[108,108],[136,108]]}),Object.assign({},pushLow,{w:[[108,108],[136,108]]})],alt:'Archer push-up: one hand far forward, lower towards the other hand while the far arm stays straight'},
 'Feet-elevated pike push-ups':{f:pike,props:box(14,80,40,29),alt:'Pike push-up with feet on the sofa: hips high, head lowers in front of the hands'},
+'Pike push-ups':{f:[{p:[70,68],t:20,w:[[112,108]],a:[[50,108]],e:[-1,-1]},{p:[70,68],t:45,w:[[112,108]],a:[[50,108]],e:[-1,-1]}],alt:'Pike push-up: hips high, lower your head towards the floor in front of your hands'},
 'Pseudo-planche push-ups':{f:[Object.assign({},pushTop,{w:[[96,108]]}),Object.assign({},pushLow,{w:[[96,108]]})],alt:'Pseudo-planche push-up: hands beside your hips, lean forward'},
 'Bottle lateral raises':{f:[front({p:[100,65],t:-90,w:[[88,62],[112,62]],a:[[94,108],[106,108]]}),front({p:[100,65],t:-90,w:[[70,33],[130,33]],a:[[94,108],[106,108]],e:[1,-1]})],hold:[5,10],alt:'Lateral raise, shown from the front: lift the bottles out to shoulder height',view:'Front view'},
 'Dead bugs':{f:[{p:[100,103],t:180,w:[[66,72]],a:[[122,82]],e:[1,1]},{p:[100,103],t:180,w:[[38,100],[66,72]],a:[[122,82],[144,100]],e:[1,1]}],alt:'Dead bug: lying on your back, reach one arm back and the opposite leg out'},
