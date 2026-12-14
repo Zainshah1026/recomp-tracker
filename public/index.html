@@ -83,6 +83,9 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
 .fig polyline{fill:none;stroke:currentColor;stroke-width:4.5;stroke-linecap:round;stroke-linejoin:round}
 .fig .hd{fill:currentColor}.fig .fl{stroke:var(--line);stroke-width:2}.fig .pr{fill:var(--card);stroke:var(--line);stroke-width:1.5}.fig .prl{stroke:var(--line);stroke-width:3}.fig .pr2{fill:var(--mute)}.fig .tw{stroke:var(--mute);stroke-width:3}
 .figb .sp{margin-top:2px}.figb a{color:var(--ac);font-weight:600;text-decoration:none;min-height:32px;display:inline-flex;align-items:center}
+.tl{display:grid;grid-template-columns:52px 1fr;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.tl:last-child{border-bottom:0}
+.tl .tm{font-weight:700;font-variant-numeric:tabular-nums;color:var(--mute);padding-top:1px}.tl.past{opacity:.45}.tl.now{margin:0 -10px;padding:10px;border-radius:12px;background:var(--acs);border-bottom-color:transparent}.tl.now .tm{color:var(--ac)}
+.tl .nw{color:var(--ac);font-size:12px;font-weight:700;margin-left:6px;text-transform:uppercase;letter-spacing:.04em}
 details.more{margin-top:10px;border-top:1px solid var(--line);padding-top:10px}
 details.more summary{cursor:pointer;font-size:14px;font-weight:600;color:var(--ac);list-style:none;min-height:32px;display:flex;align-items:center}
 details.more summary::-webkit-details-marker{display:none}
@@ -297,6 +300,16 @@ document.getElementById('htitle').textContent=tab==='today'?greet+', '+(S.name||
 const w=weekNo();document.getElementById('hweek').textContent=dayIdx()<0?'Starts '+fmt(S.start):w>12?'Plan complete':'Week '+w+' of 12';
 }
 // ---------- Today ----------
+// ---------- Daily plan (work Mon–Sat 9–6) ----------
+function dayPlan(k,ek){const P=PLAN[ek],sun=k==='sun',fb=ek==='thu';
+const L=[['07:30','Wake up','500 ml water straight away']];
+if(sun){L[0]=['08:00','Wake up','Small lie-in, keep it close to your usual time'];L.push(['08:15','Weigh in and measure your waist','After the toilet, before food. Log it on the Progress tab.'],['08:45','Breakfast + creatine','3–5 g creatine'],['11:00','Big shop and food prep','Use the shopping list on the Food tab, cook lunches for the week'],['13:00','Lunch'],['15:00','Walk','30–45 min, easy pace'],['16:00','Snack'],['19:00','Dinner'],['21:30','10 min mobility'],['22:45','Screens off, wind down'],['23:15','Bed','8 hours before a 7:30 alarm'])}
+else{L.push(['08:00','Breakfast + creatine','3–5 g creatine with breakfast'],['09:00','Work'],['11:00','Snack + water','Aim for 1 L drunk by lunch'],['13:00','Lunch + 15 min walk','The walk helps hit 8,000 steps']);
+if(fb)L.push(['15:30','Snack'],['18:00','Finish work'],['18:30','Big carb meal','2–3 hours before football · eat 2,900 kcal today'],['20:15','Banana','45 min before kick-off'],['21:00','Football','Match or training'],['22:30','Chocolate milk or a shake','Then a quick shower'],['23:00','10 min mobility','Easy stretching to wind down'],['23:45','Bed','Later night, so get straight to sleep'] );
+else{L.push(['16:00','Pre-workout snack','Something with carbs and protein, like yogurt and a banana'],['18:00','Finish work']);
+if(P.ex.length)L.push(['18:30',P.n+' session','About 50 min · '+P.ex.length+' exercises','train']);else L.push(['18:30','Long walk','45–60 min, then hip flexor stretches, glute bridges and dead bugs']);
+L.push(['19:30','Dinner','Your biggest protein meal'],['21:00','Evening snack','Only if you’re still short of 160 g protein'],['21:30','10 min mobility'],['22:45','Screens off, wind down'],['23:15','Bed','8 hours before your 7:30 alarm'])}}
+return L}
 function today(){
 const k=KEYS[new Date().getDay()],p=PLAN[effKey(k)],w=weekNo(),ph=phaseOf(w),di=Math.min(Math.max(dayIdx()+1,0),84);
 const f=F(),fbd=fbToday(),tgt=fbd?2900:2600,done=S.done[TODAY];
@@ -310,6 +323,8 @@ h+='</div>';
 const[ekc,pro]=eatTot(TODAY),wat=f.water||0;
 h+='<div class="grid2"><div class="card" style="margin:0"><div class="small muted">Protein · '+n0(ekc)+' kcal</div><div class="big">'+pro+'<span class="small muted"> / 160 g</span></div><div class="bar" style="margin-top:10px"><i style="width:'+Math.min(pro/160*100,100)+'%"></i></div><div class="cnt"><button class="btn sm" data-shake="1" aria-label="Add a protein shake">Shake</button><button class="btn sm p" data-logfood="1">Log</button><button class="btn sm" data-resetfood="today" aria-label="Reset today\u2019s food">'+(resetArm==='today'?'Sure?':'Reset')+'</button></div></div>';
 h+='<div class="card" style="margin:0"><div class="small muted">Water</div><div class="big">'+(wat/1000).toFixed(2).replace(/\.?0+$/,'')+'<span class="small muted"> / '+(fbd?'3':'2.5')+' L</span></div><div class="bar" style="margin-top:10px"><i style="width:'+Math.min(wat/(fbd?3000:2500)*100,100)+'%"></i></div><div class="cnt"><button class="btn sm" data-wat="250">+250</button><button class="btn sm" data-wat="500">+500</button><button class="btn sm" data-wat="-250" aria-label="Remove 250 ml">−</button></div></div></div>';
+{const L=dayPlan(k,effKey(k)),nd=new Date(),nm=nd.getHours()*60+nd.getMinutes(),mins=t=>+t.slice(0,2)*60+ +t.slice(3);let cur=-1;L.forEach((x,i)=>{if(mins(x[0])<=nm)cur=i});
+h+='<div class="lbl">Today’s plan</div><div class="card">'+L.map((x,i)=>'<div class="tl'+(i<cur?' past':i===cur?' now':'')+'"><span class="tm">'+x[0]+'</span><div><b>'+esc(x[1])+'</b>'+(i===cur?'<span class="nw">Now</span>':'')+(x[2]?'<div class="small muted">'+esc(x[2])+'</div>':'')+(x[3]==='train'&&i>=cur?'<button class="btn sm p" style="margin-top:8px" data-start="'+k+'">Start session</button>':'')+'</div></div>').join('')+'</div>'}
 const c=S.checks[TODAY]||{},hc=habCount(TODAY);
 let streak=0;for(let d=TODAY;habCount(d)>=6;d=addD(d,-1))streak++;
 h+='<div class="lbl">Daily habits</div><div class="card"><div class="sp" style="margin-bottom:6px"><span class="small muted">'+hc+' of '+HABITS.length+' done</span><span class="chip">'+streak+' day streak</span></div>'+HABITS.map(([key,t])=>'<label class="hab"><input type="checkbox" data-h="'+key+'"'+(c[key]?' checked':'')+'><span>'+esc(key==='kcal'?t+' ('+n0(tgt)+')':t)+'</span></label>').join('')+'</div>';
