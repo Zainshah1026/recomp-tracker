@@ -86,6 +86,10 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
 .tl{display:grid;grid-template-columns:52px 1fr;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.tl:last-child{border-bottom:0}
 .tl .tm{font-weight:700;font-variant-numeric:tabular-nums;color:var(--mute);padding-top:1px}.tl.past{opacity:.45}.tl.now{margin:0 -10px;padding:10px;border-radius:12px;background:var(--acs);border-bottom-color:transparent}.tl.now .tm{color:var(--ac)}
 .tl .nw{color:var(--ac);font-size:12px;font-weight:700;margin-left:6px;text-transform:uppercase;letter-spacing:.04em}
+.glance{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-bottom:8px}.glance div{background:var(--soft);border-radius:12px;padding:8px 4px;text-align:center;display:flex;flex-direction:column;gap:2px}.glance b{font-variant-numeric:tabular-nums;font-size:15px}.glance .small{font-size:11px}
+.tl{position:relative;padding-left:14px!important}.tl::before{content:'';position:absolute;left:0;top:12px;bottom:12px;width:4px;border-radius:4px;background:var(--line)}.tl.now{padding-left:24px!important}.tl.now::before{left:10px}
+.tl.c-sleep::before{background:#7C6FE0}.tl.c-eat::before{background:#E0913A}.tl.c-work::before{background:#8A94A6}.tl.c-move::before{background:var(--ac)}
+.tl .tg{font-size:11px;font-weight:600;color:var(--mute);margin-left:8px;text-transform:uppercase;letter-spacing:.05em}
 details.more{margin-top:10px;border-top:1px solid var(--line);padding-top:10px}
 details.more summary{cursor:pointer;font-size:14px;font-weight:600;color:var(--ac);list-style:none;min-height:32px;display:flex;align-items:center}
 details.more summary::-webkit-details-marker{display:none}
@@ -276,6 +280,7 @@ if(!S.startSet){S.start='2026-12-10';S.startSet=true}
 for(const d in S.food){const f=S.food[d];if(f&&f.pro>0&&!(S.eat[d]||[]).length){S.eat[d]=[{n:'Quick protein',k:0,p:f.pro,slot:'Snack'}];f.pro=0}}
 const save=()=>{try{localStorage.setItem('recomp-v1',JSON.stringify(S))}catch(e){}};
 save();
+let pday=KEYS[new Date().getDay()];
 let tab='today',day=KEYS[new Date().getDay()],fmode=null;
 const V=document.getElementById('view');
 // Thursday without football swaps the match for the home Legs & Conditioning session.
@@ -310,6 +315,14 @@ else{L.push(['16:30','Pre-workout snack','Something with carbs and protein, like
 if(P.ex.length)L.push(['19:15',P.n+' session','About 50 min · '+P.ex.length+' exercises','train']);else L.push(['19:15','Long walk','45–60 min, then hip flexor stretches, glute bridges and dead bugs']);
 L.push(['20:15','Dinner','Your biggest protein meal'],['21:45','Evening snack','Only if you’re still short of 160 g protein'],['22:15','10 min mobility'],['22:45','Screens off, wind down'],['23:15','Bed','8 hours before your 7:30 alarm'])}}
 return L}
+const PCAT=[['sleep',/^(Wake|Bed|Screens)/,'Sleep'],['eat',/Breakfast|Lunch|Dinner|[Ss]nack|carb|Chocolate|Quick carbs|shop/,'Food'],['work',/^(Work|Finish work|Home)$/,'Work'],['move',/./,'Move']];
+const pcat=t=>PCAT.find(c=>c[1].test(t));
+const mins=t=>+t.slice(0,2)*60+ +t.slice(3);
+function planCard(k,nm){const L=dayPlan(k,effKey(k));let cur=-1;if(nm!=null)L.forEach((x,i)=>{if(mins(x[0])<=nm)cur=i});
+const f=re=>(L.find(x=>re.test(x[1]))||[])[0],gl=[['Wake',f(/^Wake/)],['Breakfast',f(/^Breakfast/)],['Lunch',f(/^Lunch/)],['Dinner',f(/^Dinner|^Big carb/)],['Bed',f(/^Bed/)]].filter(x=>x[1]);
+let o='<div class="card"><div class="glance">'+gl.map(x=>'<div><span class="small muted">'+x[0]+'</span><b>'+x[1]+'</b></div>').join('')+'</div>';
+o+=L.map((x,i)=>{const c=pcat(x[1]);return'<div class="tl c-'+c[0]+(i<cur?' past':i===cur?' now':'')+'"><span class="tm">'+x[0]+'</span><div><b>'+esc(x[1])+'</b>'+(i===cur?'<span class="nw">Now</span>':'')+'<span class="tg">'+c[2]+'</span>'+(x[2]?'<div class="small muted">'+esc(x[2])+'</div>':'')+(x[3]==='train'&&nm!=null&&i>=cur?'<button class="btn sm p" style="margin-top:8px" data-start="'+k+'">Start session</button>':'')+'</div></div>'}).join('');
+return o+'</div>'}
 function today(){
 const k=KEYS[new Date().getDay()],p=PLAN[effKey(k)],w=weekNo(),ph=phaseOf(w),di=Math.min(Math.max(dayIdx()+1,0),84);
 const f=F(),fbd=fbToday(),tgt=fbd?2900:2600,done=S.done[TODAY];
@@ -323,8 +336,7 @@ h+='</div>';
 const[ekc,pro]=eatTot(TODAY),wat=f.water||0;
 h+='<div class="grid2"><div class="card" style="margin:0"><div class="small muted">Protein · '+n0(ekc)+' kcal</div><div class="big">'+pro+'<span class="small muted"> / 160 g</span></div><div class="bar" style="margin-top:10px"><i style="width:'+Math.min(pro/160*100,100)+'%"></i></div><div class="cnt"><button class="btn sm" data-shake="1" aria-label="Add a protein shake">Shake</button><button class="btn sm p" data-logfood="1">Log</button><button class="btn sm" data-resetfood="today" aria-label="Reset today\u2019s food">'+(resetArm==='today'?'Sure?':'Reset')+'</button></div></div>';
 h+='<div class="card" style="margin:0"><div class="small muted">Water</div><div class="big">'+(wat/1000).toFixed(2).replace(/\.?0+$/,'')+'<span class="small muted"> / '+(fbd?'3':'2.5')+' L</span></div><div class="bar" style="margin-top:10px"><i style="width:'+Math.min(wat/(fbd?3000:2500)*100,100)+'%"></i></div><div class="cnt"><button class="btn sm" data-wat="250">+250</button><button class="btn sm" data-wat="500">+500</button><button class="btn sm" data-wat="-250" aria-label="Remove 250 ml">−</button></div></div></div>';
-{const L=dayPlan(k,effKey(k)),nd=new Date(),nm=nd.getHours()*60+nd.getMinutes(),mins=t=>+t.slice(0,2)*60+ +t.slice(3);let cur=-1;L.forEach((x,i)=>{if(mins(x[0])<=nm)cur=i});
-h+='<div class="lbl">Today’s plan</div><div class="card">'+L.map((x,i)=>'<div class="tl'+(i<cur?' past':i===cur?' now':'')+'"><span class="tm">'+x[0]+'</span><div><b>'+esc(x[1])+'</b>'+(i===cur?'<span class="nw">Now</span>':'')+(x[2]?'<div class="small muted">'+esc(x[2])+'</div>':'')+(x[3]==='train'&&i>=cur?'<button class="btn sm p" style="margin-top:8px" data-start="'+k+'">Start session</button>':'')+'</div></div>').join('')+'</div>'}
+{const nd=new Date();h+='<div class="lbl">Today’s plan</div>'+planCard(k,nd.getHours()*60+nd.getMinutes())}
 const c=S.checks[TODAY]||{},hc=habCount(TODAY);
 let streak=0;for(let d=TODAY;habCount(d)>=6;d=addD(d,-1))streak++;
 h+='<div class="lbl">Daily habits</div><div class="card"><div class="sp" style="margin-bottom:6px"><span class="small muted">'+hc+' of '+HABITS.length+' done</span><span class="chip">'+streak+' day streak</span></div>'+HABITS.map(([key,t])=>'<label class="hab"><input type="checkbox" data-h="'+key+'"'+(c[key]?' checked':'')+'><span>'+esc(key==='kcal'?t+' ('+n0(tgt)+')':t)+'</span></label>').join('')+'</div>';
@@ -425,7 +437,8 @@ if(charts[id])charts[id].disconnect();charts[id]=new ResizeObserver(draw);charts
 function plan(){
 const w=weekNo();
 let h='<div class="card"><div class="sp"><div><h2>'+esc(S.name||'You')+'</h2><div class="small muted">21 · 188 cm · started at 78 kg</div></div><span class="chip">Recomp</span></div><div class="grid2" style="margin-top:14px"><div class="stat"><div class="small muted">Now</div><div style="font-weight:700">8 pull-ups<br>35–40 push-ups</div></div><div class="stat"><div class="small muted">Week 12 goal</div><div style="font-weight:700" class="ac">Waist −3 to −6 cm<br>12+ pull-ups · 78–80 kg</div></div></div></div>';
-h+='<div class="lbl">Weekly schedule</div><div class="card"><table><tbody>'+ORDER.map(k=>'<tr><td style="width:56px;font-weight:700">'+k[0].toUpperCase()+k.slice(1)+'</td><td>'+esc(PLAN[k].n)+'<div class="small muted">'+esc(PLAN[k].sub)+'</div>'+(k==='thu'?'<div class="small ac">No football? '+esc(PLAN.thux.n)+' at home</div>':'')+'</td></tr>').join('')+'</tbody></table></div>';
+h+='<div class="lbl">Planner</div><div class="pills" role="group" aria-label="Planner day">'+ORDER.map(d=>'<button class="pill" data-pd="'+d+'" aria-pressed="'+(d===pday)+'">'+d[0].toUpperCase()+d.slice(1)+(d===KEYS[new Date().getDay()]?'<span class="dot"></span>':'')+'</button>').join('')+'</div><div class="small muted" style="margin:-4px 4px 8px">'+esc(PLAN[effKey(pday)].n)+(pday==='sun'?' · no work':' · work 9–6')+'</div>'+planCard(pday,pday===KEYS[new Date().getDay()]?new Date().getHours()*60+new Date().getMinutes():null);
+h+='<div class="lbl">Training week</div><div class="card"><table><tbody>'+ORDER.map(k=>'<tr><td style="width:56px;font-weight:700">'+k[0].toUpperCase()+k.slice(1)+'</td><td>'+esc(PLAN[k].n)+'<div class="small muted">'+esc(PLAN[k].sub)+'</div>'+(k==='thu'?'<div class="small ac">No football? '+esc(PLAN.thux.n)+' at home</div>':'')+'</td></tr>').join('')+'</tbody></table></div>';
 h+='<div class="lbl">Programme</div><div class="prog">'+['mon','tue','wed','thux','fri'].map(k=>'<div class="card"><h3>'+(k==='thux'?'Thu (no football)':k[0].toUpperCase()+k.slice(1))+' · '+esc(PLAN[k].n)+'</h3><ul>'+PLAN[k].ex.map(x=>'<li><span>'+esc(x.n)+'</span><b>'+x.s+' × '+esc(x.r)+'</b></li>').join('')+'</ul></div>').join('')+'</div>';
 h+='<div class="lbl">How to progress</div><div class="card"><p style="margin:0 0 8px">Stay inside the rep range. When every set hits the top number, make it harder next session: add 2–5 kg to the backpack or move to the harder version.</p><p class="small muted" style="margin:0">Rest 90 s (2 min on door rows) and finish each set 1–2 reps short of failure. On non-pull days, do 2–3 easy sets of 8–10 table rows spread through the day.</p></div>';
 h+='<div class="lbl">12-week roadmap</div><div class="card">'+PHASES.map((p,i)=>'<div class="phase"><div><div class="dt'+(w>=p[0]&&w<=p[1]?' on':w>p[1]?' past':'')+'"></div>'+(i<PHASES.length-1?'<div class="ln"></div>':'')+'</div><div class="tx"><b>'+esc(p[2])+'</b> <span class="small muted">· week'+(p[0]===p[1]?' '+p[0]:'s '+p[0]+'–'+p[1])+'</span><div class="small">'+esc(p[3])+'</div></div></div>').join('')+'</div>';
@@ -463,6 +476,7 @@ else if(d.deat!==undefined){EAT(TODAY).splice(+d.deat,1);save();food()}
 else if(d.fav!==undefined){const f=S.fav[+d.fav],es=document.getElementById('es');addEat(f.n,f.k,f.p,es?es.value:guessSlot());food()}
 else if(d.outq!==undefined){const o=OUTQ[+d.outq],es=document.getElementById('es');addEat(o[0],o[1],o[2],es?es.value:guessSlot());food()}
 else if(d.delfav!==undefined){S.fav.splice(+d.delfav,1);save();food()}
+else if(d.pd){pday=d.pd;const y=scrollY;plan();scrollTo(0,y)}
 else if(d.cre){(S.checks[TODAY]=S.checks[TODAY]||{}).cre=true;save();today()}
 else if(d.wat){const f=F();f.water=Math.max(0,(f.water||0)+ +d.wat);if(f.water>=2500)(S.checks[TODAY]=S.checks[TODAY]||{}).water=true;save();today()}
 else if(d.fm!==undefined){fmode=d.fm==='1';food()}
