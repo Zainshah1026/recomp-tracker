@@ -156,7 +156,7 @@ const PLAN={
 mon:{n:'Push',sub:'Chest, shoulders, triceps',ex:[
 {n:'Backpack or deficit push-ups',s:4,r:'8–12',rest:90,kg:1,cue:'Body in one straight line, chest to the floor, elbows about 45° from your sides.',e:'Normal push-ups',h:'Add 2–5 kg to the backpack'},
 {n:'Backpack overhead press',s:3,r:'8–12',rest:90,kg:1,cue:'Hold the backpack by its sides at chin height, squeeze your glutes, press it straight up until your arms are locked out, then lower slowly.',e:'Lighter backpack, or sit on a chair',h:'More load, or try pike push-ups with your hands on the sofa'},
-{n:'Archer push-ups',s:3,r:'5–8 / side',rest:90,kg:0,cue:'Lower towards one hand while the other arm slides out straight.',e:'Wide push-ups',h:'Assisted one-arm push-ups'},
+{n:'Wide push-ups',s:3,r:'8–12',rest:90,kg:0,cue:'Hands a bit wider than your shoulders, body in one straight line, chest to the floor, squeeze your glutes the whole time.',e:'Knees on the floor, or hands on the sofa',h:'Archer push-ups'},
 {n:'Close-grip push-ups',s:3,r:'8–12',rest:90,kg:1,cue:'Hands under your shoulders, elbows brushing your ribs.',e:'Incline on a sofa or table',h:'Add backpack load'},
 {n:'Bottle lateral raises',s:3,r:'12–20',rest:60,kg:1,cue:'Lead with your elbows, stop at shoulder height, take 2 s on the way down.',e:'Lighter bottles',h:'Backpack held at the sides or fuller bottles'},
 {n:'Dead bugs',s:3,r:'10 / side',rest:45,kg:0,cue:'Press your lower back into the floor and breathe out as you reach.',e:'Move the legs only',h:'Hold a bottle in your hands'}]},
@@ -222,6 +222,7 @@ const doorRow=[{p:[103,66.6],t:-110,w:[[122,52]],a:[[118,108]],k:[1,1]},{p:[111,
 const ausRow=[{p:[73,99.6],t:-11,w:[[106,62]],a:[[30,108]]},{p:[70,92],t:-18,w:[[110,60]],a:[[30,108]],e:[-1,-1]}];
 const D={
 'Backpack or deficit push-ups':{f:[pushTop,pushLow],alt:'Push-up: lower your chest to the floor, then press back up'},
+'Wide push-ups':{f:[pushTop,pushLow],alt:'Wide push-up: hands wider than your shoulders, lower your chest to the floor'},
 'Close-grip push-ups':{f:[pushTop,pushLow],alt:'Close-grip push-up with elbows tucked'},
 'Archer push-ups':{f:[Object.assign({},pushTop,{w:[[108,108],[136,108]]}),Object.assign({},pushLow,{w:[[108,108],[136,108]]})],alt:'Archer push-up: one hand far forward, lower towards the other hand while the far arm stays straight'},
 'Feet-elevated pike push-ups':{f:pike,props:box(14,80,40,29),alt:'Pike push-up with feet on the sofa: hips high, head lowers in front of the hands'},
